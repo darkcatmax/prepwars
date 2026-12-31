@@ -6,9 +6,30 @@ export class ApiError extends Error {
 }
 
 function root() {
-  const configured = import.meta.env.VITE_API_URL
-  if (!configured) return window.location.origin
-  return configured.endsWith('/') ? configured.slice(0, -1) : configured
+  const configured = import.meta.env.VITE_API_URL?.trim()
+
+  if (configured) {
+    return configured.replace(/\/$/, '')
+  }
+
+  return import.meta.env.DEV
+    ? window.location.origin
+    : 'https://prepwars.onrender.com'
+}
+
+export function socketUrl() {
+  const configured = import.meta.env.VITE_WS_URL?.trim()
+
+  if (configured) {
+    return configured.replace(/\/$/, '')
+  }
+
+  const url = new URL(root())
+
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+  url.pathname = '/ws'
+
+  return url.toString()
 }
 
 export function socketUrl() {
